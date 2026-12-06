@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>峡谷巡航 · Canyon Cruiser</title>
+<style>
+  :root{
+    --cream:#f4efe2;
+    --paper:#efe8d8;
+    --teal:#1d4a43;
+    --teal-soft:#3d6a61;
+    --gray-green:#5f7d74;
+    --apricot:#e8853d;
+    --apricot-deep:#cf6f2b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--cream);
+    color:var(--teal);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    max-width:1080px;margin:0 auto;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 40px 8px;
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand svg{display:block}
+  .brand h1{font-size:17px;letter-spacing:2px;color:var(--teal);line-height:1.1}
+  .brand .sub{font-size:10px;letter-spacing:3px;color:var(--gray-green);text-transform:uppercase}
+  #soundBtn{
+    display:flex;align-items:center;gap:7px;
+    background:transparent;border:1px solid var(--gray-green);
+    color:var(--teal);border-radius:999px;
+    font-size:13px;padding:6px 14px;cursor:pointer;
+    font-family:inherit;
+  }
+  #soundBtn:hover{border-color:var(--apricot);color:var(--apricot-deep)}
+  #soundBtn.on{border-color:var(--apricot);color:var(--apricot-deep);background:rgba(232,133,61,.12)}
+  /* ---------- 舞台 ---------- */
+  main{max-width:1080px;margin:0 auto;padding:0 40px}
+  .stage{
+    position:relative;
+    width:100%;aspect-ratio:2/1;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(29,74,67,.18), 0 2px 8px rgba(29,74,67,.10);
+    overflow:hidden;
+    background:#3f5a57;
+    touch-action:none;
+    user-select:none;-webkit-user-select:none;
+  }
+  #game{position:absolute;inset:0;width:100%;height:100%;display:block}
+  /* 内侧四角细线 */
+  .corner{position:absolute;width:18px;height:18px;pointer-events:none;opacity:.55}
+  .corner.tl{top:10px;left:10px;border-top:1.5px solid #f4efe2;border-left:1.5px solid #f4efe2;border-radius:4px 0 0 0}
+  .corner.tr{top:10px;right:10px;border-top:1.5px solid #f4efe2;border-right:1.5px solid #f4efe2;border-radius:0 4px 0 0}
+  .corner.bl{bottom:10px;left:10px;border-bottom:1.5px solid #f4efe2;border-left:1.5px solid #f4efe2;border-radius:0 0 0 4px}
+  .corner.br{bottom:10px;right:10px;border-bottom:1.5px solid #f4efe2;border-right:1.5px solid #f4efe2;border-radius:0 0 4px 0}
+  /* ---------- 覆盖层 ---------- */
+  .overlay{position:absolute;inset:0;z-index:5}
+  .hidden{display:none !important}
+  /* 开始 */
+  #startOverlay{
+    background:linear-gradient(90deg,rgba(21,54,50,.94) 0%,rgba(21,54,50,.82) 34%,rgba(21,54,50,.28) 62%,rgba(21,54,50,0) 82%);
+    display:flex;align-items:center;
+  }
+  .panel{padding:0 0 0 7%;max-width:62%;color:var(--cream)}
+  .panel .kicker{font-size:12px;letter-spacing:4px;color:#a9c6bd;margin-bottom:10px}
+  .panel h2{font-size:clamp(26px,4.4vw,46px);letter-spacing:6px;font-weight:700;margin-bottom:14px}
+  .panel p{font-size:clamp(11px,1.4vw,14px);line-height:1.9;color:#d8e4de;margin-bottom:22px}
+  .panel p b{color:#f2b57e;font-weight:600}
+  .btn{
+    display:inline-block;border:none;cursor:pointer;font-family:inherit;
+    background:var(--apricot);color:#fff7ec;
+    font-size:15px;letter-spacing:3px;font-weight:600;
+    padding:11px 30px;border-radius:999px;
+    box-shadow:0 4px 14px rgba(207,111,43,.45);
+    transition:transform .12s, background .12s;
+  }
+  .btn:hover{background:var(--apricot-deep);transform:translateY(-1px)}
+  .btn:active{transform:translateY(1px)}
+  .hintline{display:inline-block;margin-left:14px;font-size:11px;color:#9fbcb3;letter-spacing:1px;vertical-align:middle}
+  #showcase{position:absolute;right:0;top:0;height:100%;width:52%;pointer-events:none}
+  /* 暂停 */
+  #pauseOverlay{background:rgba(18,46,42,.45);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;backdrop-filter:blur(1.5px)}
+  #pauseOverlay h3{color:var(--cream);font-size:clamp(22px,3vw,32px);letter-spacing:8px;font-weight:700}
+  #pauseOverlay .sub{color:#bcd3cb;font-size:12px;letter-spacing:2px}
+  /* 结束 */
+  #endOverlay{background:rgba(15,40,37,.72);display:flex;align-items:center}
+  #endOverlay .panel{max-width:70%}
+  .record{
+    display:none;margin-bottom:10px;font-size:12px;letter-spacing:2px;color:#f2b57e;
+  }
+  .record.show{display:block}
+  #endOverlay h2{margin-bottom:6px}
+  #endOverlay .note{font-size:13px;color:#cfe0d9;margin-bottom:20px}
+  .cols{display:flex;gap:34px;margin-bottom:26px}
+  .cols .col{min-width:86px}
+  .cols .lab{font-size:11px;letter-spacing:2px;color:#9fbcb3;margin-bottom:5px}
+  .cols .num{font-size:clamp(20px,2.6vw,30px);font-weight:700;color:var(--cream);font-variant-numeric:tabular-nums}
+  .cols .num em{font-style:normal;font-size:12px;color:#9fbcb3;margin-left:3px}
+  /* 触屏方向键 */
+  #touchpad{
+    position:absolute;right:14px;bottom:14px;z-index:6;
+    display:none;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:6px;
+  }
+  #touchpad button{
+    border:1px solid rgba(244,239,226,.5);background:rgba(21,54,50,.45);
+    color:var(--cream);font-size:18px;border-radius:10px;cursor:pointer;
+    touch-action:none;
+  }
+  #touchpad button:active{background:rgba(232,133,61,.55)}
+  #touchpad .u{grid-column:2;grid-row:1}
+  #touchpad .l{grid-column:1;grid-row:2}
+  #touchpad .d{grid-column:2;grid-row:2}
+  #touchpad .r{grid-column:3;grid-row:2}
+  @media (pointer:coarse){ #touchpad{display:grid} }
+  /* ---------- 底栏说明 ---------- */
+  .caption{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 6px 26px;font-size:12px;color:var(--gray-green);letter-spacing:1px;
+    gap:10px;flex-wrap:wrap;
+  }
+  .caption .cell{display:flex;align-items:center;gap:7px}
+  .caption .sep{width:1px;height:16px;background:#c8c2ae}
+  .caption kbd{
+    font-family:inherit;font-size:11px;border:1px solid #b9b29d;border-bottom-width:2px;
+    border-radius:4px;padding:1px 5px;color:var(--teal);background:#faf6ea;
+  }
+  .caption b{color:var(--apricot-deep);font-size:14px;font-variant-numeric:tabular-nums}
+  .caption svg{display:block}
+  /* ---------- 移动端 ---------- */
+  @media (max-width:700px){
+    main{padding:0 14px}
+    .topbar{padding:10px 16px 6px}
+    .stage{aspect-ratio:3/4;border-radius:14px}
+    #startOverlay{background:linear-gradient(180deg,rgba(21,54,50,.92) 0%,rgba(21,54,50,.85) 55%,rgba(21,54,50,.35) 100%)}
+    .panel{padding:8% 7% 0;max-width:100%}
+    #showcase{width:70%;height:46%;top:auto;bottom:0;right:0}
+    #endOverlay .panel{max-width:100%}
+    .cols{gap:22px}
+    .caption{justify-content:center;text-align:center}
+    .caption .sep{display:none}
+    .hintline{display:block;margin:8px 0 0}
+  }
+</style>
+</head>
+<body data-game-state="start" data-score="0" data-level="1">
+
+<header class="topbar">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <circle cx="15" cy="15" r="14" fill="none" stroke="#5f7d74" stroke-width="1.4"/>
+      <path d="M4 19 L10 10 L14 16 L19 7 L26 19 Z" fill="#1d4a43"/>
+      <path d="M4 19 L10 10 L14 16 L19 7 L26 19" fill="none" stroke="#e8853d" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="21.5" cy="8.5" r="2.6" fill="#e8853d" opacity=".85"/>
+    </svg>
+    <div>
+      <h1>峡谷巡航</h1>
+      <div class="sub">Canyon&nbsp;Cruiser</div>
+    </div>
+  </div>
+  <button id="soundBtn" aria-pressed="false">
+    <svg id="sndIcon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/>
+      <path id="sndOff" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      <path id="sndOn" class="hidden" d="M11 5.5a3.5 3.5 0 010 5M12.8 3.8a6 6 0 010 8.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+    <span id="sndText">声音 关</span>
+  </button>
+</header>
+
+<main>
+  <div class="stage" id="stage">
+    <canvas id="game"></canvas>
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+
+    <!-- 开始界面 -->
+    <div class="overlay" id="startOverlay">
+      <canvas id="showcase"></canvas>
+      <div class="panel">
+        <div class="kicker">落日峡谷 · 低空巡航计划</div>
+        <h2>峡谷巡航</h2>
+        <p>驾驶橙色小飞机穿过峡谷岩壁的缺口，<b>接住金橙信标环</b>连击加分。<br>擦壁会损伤机体，三格用尽即告一段飞行。</p>
+        <div>
+          <button class="btn" id="startBtn">开 始 飞 行</button>
+          <span class="hintline">空格 / 回车 也可起飞</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 暂停界面 -->
+    <div class="overlay hidden" id="pauseOverlay">
+      <h3>飞行暂停</h3>
+      <div class="sub">峡谷与分数都已停住，随时可以归来</div>
+      <button class="btn" id="resumeBtn">继 续 飞 行</button>
+      <div class="sub">再按一次 P 继续</div>
+    </div>
+
+    <!-- 结束界面 -->
+    <div class="overlay hidden" id="endOverlay">
+      <div class="panel">
+        <div class="record" id="recordTag">★ 新纪录！本机最高分刷新</div>
+        <div class="kicker">巡航报告 · FLIGHT REPORT</div>
+        <h2>飞行结束</h2>
+        <div class="note" id="endNote">这一程的峡谷已被你甩在身后。</div>
+        <div class="cols">
+          <div class="col"><div class="lab">本局分数</div><div class="num" id="endScore">0000</div></div>
+          <div class="col"><div class="lab">接通信标</div><div class="num" id="endBeacon">0<em>个</em></div></div>
+          <div class="col"><div class="lab">到达等级</div><div class="num" id="endLevel">1<em>级</em></div></div>
+        </div>
+        <div>
+          <button class="btn" id="retryBtn">再 飞 一 次</button>
+          <span class="hintline">空格 / 回车 重玩</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 触屏方向键 -->
+    <div id="touchpad">
+      <button class="u" data-dir="up" aria-label="上">▲</button>
+      <button class="l" data-dir="left" aria-label="左">◀</button>
+      <button class="d" data-dir="down" aria-label="下">▼</button>
+      <button class="r" data-dir="right" aria-label="右">▶</button>
+    </div>
+  </div>
+
+  <div class="caption">
+    <div class="cell"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>&nbsp;移动 · <kbd>P</kbd>&nbsp;暂停</div>
+    <div class="sep"></div>
+    <div class="cell">
+      <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true">
+        <ellipse cx="6" cy="8" rx="4.4" ry="6.6" fill="none" stroke="#e8853d" stroke-width="1.6"/>
+        <path d="M6 6.2 L7.6 8 L6 9.8 L4.4 8 Z" fill="#e8853d"/>
+      </svg>
+      穿过金橙信标环得分，连续接通有奖励
+    </div>
+    <div class="sep"></div>
+    <div class="cell">本机最高分&nbsp;<b id="bestScore">0000</b></div>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* =========================================================
+   峡谷巡航 Canyon Cruiser —— 单文件离线小游戏
+   所有图形由 Canvas 绘制，声音由 WebAudio 合成，无外部资源。
+   ========================================================= */
+var $ = function(id){ return document.getElementById(id); };
+var body = document.body;
+var stage = $('stage'), cv = $('game'), ctx = cv.getContext('2d');
+var showCv = $('showcase'), sctx = showCv.getContext('2d');
+
+/* ---------- 颜色 ---------- */
+var C = {
+  skyL:'#43605d', skyM:'#8a7a63', skyR:'#d99a5e',
+  sun:'#f3d9a2',
+  ridgeFar:'#8aa89e', ridgeMid:'#547e72', ridgeNear:'#2d5a51',
+  river:'#a8dcd2',
+  wall:'#1c453f', wallDark:'#123330', wallFacet:'#265850', wallEdge:'#e8853d',
+  beacon:'#eda23f', beaconBright:'#ffd98f',
+  plane:'#e8853d', planeHi:'#f2a35e', planeLo:'#c26527',
+  cream:'#f2a35e', canopy:'#173f3a',
+  hud:'#16403a', hudTxt:'#f4efe2'
+};
+
+/* ---------- 尺寸 ---------- */
+var W=800, H=400, DPR=1;
+function resize(){
+  var r = stage.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = Math.max(300, r.width); H = Math.max(200, r.height);
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  var sr = stage.getBoundingClientRect();
+  showCv.width = Math.round(sr.width*0.52*DPR); showCv.height = Math.round(sr.height*DPR);
+  if(plane){ plane.x = Math.min(plane.x, W*0.6); plane.y = Math.min(Math.max(plane.y,26), H-26); }
+}
+window.addEventListener('resize', resize);
+
+/* ---------- 伪随机 / 噪声 ---------- */
+function hash(n){ var s=Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); }
+function noise1(x,seed){
+  var i=Math.floor(x), f=x-i, a=hash(i+seed*57), b=hash(i+1+seed*57);
+  var u=f*f*(3-2*f);
+  return a+(b-a)*u;
+}
+function ridgeH(x, seed, amp, base){
+  return base - (noise1(x/260,seed)*0.62 + noise1(x/90,seed+9)*0.28 + noise1(x/37,seed+17)*0.10)*amp;
+}
+
+/* ---------- 游戏状态 ---------- */
+var ST = {
+  mode:'start',            // start | playing | paused | end
+  score:0, hull:3, level:1, elapsed:0, combo:0, beacons:0,
+  best:0, speed:200, shake:0, hitFlash:0
+};
+try{ ST.best = parseInt(localStorage.getItem('canyonCruiserBest')||'0',10)||0; }catch(e){}
+$('bestScore').textContent = pad4(ST.best);
+
+var plane = { x:0, y:0, vx:0, vy:0, tilt:0, invuln:0 };
+var obstacles = [], toasts = [], trail = [], winds = [], sparks = [];
+var camX = 0, lastGapY = 0, spawnGuard = 0;
+var keys = {up:0,down:0,left:0,right:0};
+var touchTarget = null;      // {x,y} 画布坐标
+var touchDirs = {};          // 触屏方向键
+
+var WT = 90;                 // 岩壁厚度
+function pad4(n){ n=Math.max(0,Math.floor(n)); return ('0000'+n).slice(-4); }
+function pad2(n){ n=Math.max(0,Math.floor(n)); return ('0'+n).slice(-2); }
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function syncAttrs(){
+  body.setAttribute('data-game-state', ST.mode==='start'?'start':(ST.mode==='end'?'end':'playing'));
+  body.setAttribute('data-score', String(Math.floor(ST.score)));
+  body.setAttribute('data-level', String(ST.level));
+}
+
+/* ---------- 岩壁缺口 ---------- */
+function gapSize(){ return clamp(H*0.40 - (ST.level-1)*H*0.012, H*0.20, H*0.44); }
+function spawnObstacle(x){
+  var g = gapSize();
+  var margin = g*0.5 + H*0.16;
+  var range = H - margin*2;
+  var y = margin + range*(0.5 + (Math.random()-0.5)*0.9);
+  // 限制相邻缺口的高度落差，保证可飞
+  y = clamp(y, lastGapY - H*0.28, lastGapY + H*0.28);
+  y = clamp(y, margin, H-margin);
+  lastGapY = y;
+  var n = 6, top=[], bot=[];
+  for(var i=0;i<=n;i++){
+    top.push((hash(x*0.13+i*7.3)-0.5)*g*0.34);
+    bot.push((hash(x*0.29+i*3.1)-0.5)*g*0.34);
+  }
+  obstacles.push({
+    x:x, gapY:y, gapH:g, topJag:top, botJag:bot, seed:x*0.017,
+    beacon:{ y:y, done:false }
+  });
+}
+function edgeTopY(o, x){ // 缺口上边缘在屏幕x处的y
+  var t = clamp((x-o.x)/WT, 0, 1)*(o.topJag.length-1);
+  var i = Math.min(Math.floor(t), o.topJag.length-2), f = t-i;
+  var jag = o.topJag[i]+(o.topJag[i+1]-o.topJag[i])*f;
+  return o.gapY - o.gapH/2 + jag;
+}
+function edgeBotY(o, x){
+  var t = clamp((x-o.x)/WT, 0, 1)*(o.botJag.length-1);
+  var i = Math.min(Math.floor(t), o.botJag.length-2), f = t-i;
+  var jag = o.botJag[i]+(o.botJag[i+1]-o.botJag[i])*f;
+  return o.gapY + o.gapH/2 + jag;
+}
+
+/* ---------- 开局 / 重开 ---------- */
+function resetGame(){
+  ST.score=0; ST.hull=3; ST.level=1; ST.elapsed=0; ST.combo=0; ST.beacons=0;
+  ST.speed=200; ST.shake=0; ST.hitFlash=0;
+  plane.x = W*0.25; plane.y = H*0.5; plane.vx=0; plane.vy=0; plane.tilt=0; plane.invuln=0;
+  obstacles.length=0; toasts.length=0; trail.length=0; winds.length=0; sparks.length=0;
+  camX = 0; lastGapY = H*0.5;
+  spawnGuard = W*1.1;   // 前几秒留空，让玩家学会操控
+}
+function startGame(){
+  resetGame();
+  ST.mode='playing';
+  $('startOverlay').classList.add('hidden');
+  $('endOverlay').classList.add('hidden');
+  $('pauseOverlay').classList.add('hidden');
+  engineGain && engineGain.gain.setTargetAtTime(engineOn?0.05:0, actx.currentTime, 0.1);
+  syncAttrs();
+}
+function endGame(){
+  ST.mode='end';
+  var s = Math.floor(ST.score);
+  var isRecord = s > ST.best;
+  if(isRecord){ ST.best=s; try{ localStorage.setItem('canyonCruiserBest', String(s)); }catch(e){} }
+  $('bestScore').textContent = pad4(ST.best);
+  $('endScore').textContent = pad4(s);
+  $('endBeacon').innerHTML = ST.beacons + '<em>个</em>';
+  $('endLevel').innerHTML = ST.level + '<em>级</em>';
+  $('recordTag').classList.toggle('show', isRecord);
+  $('endNote').textContent = isRecord ? '比上一次的自己更远了一点，峡谷记住了这道航迹。'
+    : '这一程的峡谷已被你甩在身后，再飞一次试试？';
+  $('endOverlay').classList.remove('hidden');
+  engineGain && engineGain.gain.setTargetAtTime(0, actx.currentTime, 0.2);
+  sndMiss(); 
+}
+function togglePause(){
+  if(ST.mode==='playing'){
+    ST.mode='paused';
+    $('pauseOverlay').classList.remove('hidden');
+    engineGain && engineGain.gain.setTargetAtTime(0, actx.currentTime, 0.05);
+  } else if(ST.mode==='paused'){
+    ST.mode='playing';
+    $('pauseOverlay').classList.add('hidden');
+    engineGain && engineGain.gain.setTargetAtTime(engineOn?0.05:0, actx.currentTime, 0.1);
+  }
+}
+
+/* ---------- 声音（WebAudio 合成，默认静音） ---------- */
+var actx=null, engineOn=false, engineGain=null, engineOsc=null, engineOsc2=null;
+function initAudio(){
+  if(actx) return;
+  try{
+    actx = new (window.AudioContext||window.webkitAudioContext)();
+    engineGain = actx.createGain(); engineGain.gain.value = 0;
+    var lp = actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=380;
+    engineOsc = actx.createOscillator(); engineOsc.type='sawtooth'; engineOsc.frequency.value=72;
+    engineOsc2 = actx.createOscillator(); engineOsc2.type='triangle'; engineOsc2.frequency.value=144;
+    var g2 = actx.createGain(); g2.gain.value=0.4;
+    engineOsc.connect(lp); engineOsc2.connect(g2); g2.connect(lp);
+    lp.connect(engineGain); engineGain.connect(actx.destination);
+    engineOsc.start(); engineOsc2.start();
+  }catch(e){ actx=null; }
+}
+function blip(freq, dur, type, vol, slide){
+  if(!actx || !engineOn) return;
+  var t = actx.currentTime;
+  var o = actx.createOscillator(), g = actx.createGain();
+  o.type = type||'sine'; o.frequency.setValueAtTime(freq, t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(slide, t+dur);
+  g.gain.setValueAtTime(vol||0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t+dur+0.02);
+}
+function sndBeacon(){ blip(880,0.14,'sine',0.14); setTimeout(function(){blip(1320,0.22,'sine',0.12);},70); }
+function sndPerfect(){ blip(1046,0.1,'sine',0.13); setTimeout(function(){blip(1568,0.16,'sine',0.12);},60); setTimeout(function(){blip(2093,0.24,'sine',0.1);},130); }
+function sndHit(){ blip(160,0.25,'sawtooth',0.18,60); }
+function sndMiss(){ blip(330,0.3,'sine',0.07,180); }
+function sndLevel(){ blip(523,0.1,'triangle',0.1); setTimeout(function(){blip(659,0.1,'triangle',0.1);},90); setTimeout(function(){blip(784,0.18,'triangle',0.1);},180); }
+var soundBtn = $('soundBtn');
+soundBtn.addEventListener('click', function(){
+  engineOn = !engineOn;
+  if(engineOn){ initAudio(); if(actx && actx.state==='suspended') actx.resume(); }
+  soundBtn.classList.toggle('on', engineOn);
+  soundBtn.setAttribute('aria-pressed', String(engineOn));
+  $('sndText').textContent = engineOn ? '声音 开' : '声音 关';
+  $('sndOn').classList.toggle('hidden', !engineOn);
+  $('sndOff').classList.toggle('hidden', engineOn);
+  if(actx && engineGain){
+    var g = (engineOn && ST.mode==='playing') ? 0.05 : 0;
+    engineGain.gain.setTargetAtTime(g, actx.currentTime, 0.08);
+  }
+  if(engineOn) blip(660,0.12,'sine',0.1);
+});
+
+/* ---------- 输入 ---------- */
+var KEYMAP = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',
+              w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
+window.addEventListener('keydown', function(e){
+  var k = KEYMAP[e.key];
+  if(k){ keys[k]=1; e.preventDefault(); return; }
+  if(e.key==='p' || e.key==='P'){
+    if(ST.mode==='playing'||ST.mode==='paused'){ togglePause(); e.preventDefault(); }
+    return;
+  }
+  if(e.key===' ' || e.key==='Enter'){
+    if(ST.mode==='start' || ST.mode==='end'){ startGame(); e.preventDefault(); }
+    else if(ST.mode==='paused'){ togglePause(); e.preventDefault(); }
+  }
+});
+window.addEventListener('keyup', function(e){
+  var k = KEYMAP[e.key];
+  if(k){ keys[k]=0; e.preventDefault(); }
+});
+window.addEventListener('blur', function(){
+  keys.up=keys.down=keys.left=keys.right=0; touchTarget=null; touchDirs={};
+  if(ST.mode==='playing') togglePause();
+});
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden && ST.mode==='playing') togglePause();
+});
+
+/* 舞台上的手指/鼠标拖动：按住即朝该点飞，松开即停 */
+function ptToCanvas(e){
+  var r = cv.getBoundingClientRect();
+  return { x:(e.clientX-r.left)*(W/r.width), y:(e.clientY-r.top)*(H/r.height) };
+}
+stage.addEventListener('pointerdown', function(e){
+  if(e.target.closest('#touchpad')||e.target.closest('button')) return;
+  if(ST.mode!=='playing') return;
+  touchTarget = ptToCanvas(e);
+  stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+stage.addEventListener('pointermove', function(e){
+  if(touchTarget && ST.mode==='playing'){ touchTarget = ptToCanvas(e); e.preventDefault(); }
+});
+function clearTouch(){ touchTarget=null; }
+stage.addEventListener('pointerup', clearTouch);
+stage.addEventListener('pointercancel', clearTouch);
+stage.addEventListener('lostpointercapture', clearTouch);
+
+/* 触屏方向键 */
+Array.prototype.forEach.call(document.querySelectorAll('#touchpad button'), function(b){
+  var dir = b.getAttribute('data-dir');
+  function on(e){ touchDirs[dir]=1; e.preventDefault(); }
+  function off(e){ touchDirs[dir]=0; e.preventDefault(); }
+  b.addEventListener('pointerdown', on);
+  b.addEventListener('pointerup', off);
+  b.addEventListener('pointercancel', off);
+  b.addEventListener('pointerleave', off);
+  b.addEventListener('contextmenu', function(e){e.preventDefault();});
+});
+
+$('startBtn').addEventListener('click', startGame);
+$('retryBtn').addEventListener('click', startGame);
+$('resumeBtn').addEventListener('click', togglePause);
+
+/* ---------- 提示条 ---------- */
+function toast(text, color){
+  toasts.push({text:text, t:0, color:color||'#f4efe2'});
+  if(toasts.length>3) toasts.shift();
+}
+
+/* ---------- 更新 ---------- */
+function hitWall(o){
+  if(plane.invuln>0) return;
+  ST.hull--; ST.combo=0;
+  plane.invuln = 1.6; ST.shake = 0.35; ST.hitFlash = 0.3;
+  sndHit();
+  for(var i=0;i<14;i++){
+    sparks.push({x:plane.x, y:plane.y, vx:(Math.random()-0.5)*260, vy:(Math.random()-0.5)*260, t:0, life:0.5+Math.random()*0.3, c:'#f2a35e'});
+  }
+  // 弹离岩壁
+  var mid = (edgeTopY(o,plane.x)+edgeBotY(o,plane.x))/2;
+  plane.vy = (plane.y < mid ? -220 : 220);
+  plane.vx = -120;
+  toast(ST.hull>0 ? '机体受损！剩 '+ST.hull+' 格' : '机体耗尽', '#ffb27a');
+  if(ST.hull<=0) endGame();
+}
+function update(dt){
+  ST.elapsed += dt;
+  // 难度
+  var lv = Math.min(99, 1 + Math.floor(ST.elapsed/22));
+  if(lv > ST.level){
+    ST.level = lv;
+    toast('难度提升 · LV '+pad2(lv)+'，航速加快', '#ffd98f');
+    sndLevel();
+  }
+  ST.speed = Math.min(560, 200 + (ST.level-1)*30);
+  ST.score += dt*10;
+
+  // 输入 → 加速度（带惯性）
+  var ax=0, ay=0;
+  var up = keys.up||touchDirs.up, dn = keys.down||touchDirs.down;
+  var lf = keys.left||touchDirs.left, rt = keys.right||touchDirs.right;
+  if(up) ay-=1; if(dn) ay+=1; if(lf) ax-=1; if(rt) ax+=1;
+  if(touchTarget){
+    var dx = touchTarget.x-plane.x, dy = touchTarget.y-plane.y;
+    var d = Math.sqrt(dx*dx+dy*dy);
+    if(d>14){ ax = dx/d*Math.min(1,d/60); ay = dy/d*Math.min(1,d/60); }
+  }
+  var ACC = 980;
+  plane.vx += ax*ACC*dt; plane.vy += ay*ACC*dt;
+  plane.vx -= plane.vx*3.2*dt; plane.vy -= plane.vy*3.6*dt;
+  plane.vx = clamp(plane.vx,-260,260); plane.vy = clamp(plane.vy,-380,380);
+  plane.x += plane.vx*dt; plane.y += plane.vy*dt;
+  plane.x = clamp(plane.x, W*0.1, W*0.62);
+  if(plane.y<24){plane.y=24;plane.vy=Math.max(0,plane.vy);} if(plane.y>H-24){plane.y=H-24;plane.vy=Math.min(0,plane.vy);}
+  var tiltT = clamp(plane.vy/420,-1,1)*0.5;
+  plane.tilt += (tiltT-plane.tilt)*Math.min(1, dt*7);
+  if(plane.invuln>0) plane.invuln -= dt;
+  if(ST.shake>0) ST.shake -= dt;
+  if(ST.hitFlash>0) ST.hitFlash -= dt;
+
+  // 世界滚动
+  var dxs = ST.speed*dt;
+  camX += dxs;
+  spawnGuard -= dxs;
+  // 生成岩壁
+  var rightMost = -1e9;
+  for(var i=0;i<obstacles.length;i++) rightMost = Math.max(rightMost, obstacles[i].x);
+  if(obstacles.length===0){
+    if(spawnGuard<=0){ spawnObstacle(W+60); }
+  } else if(rightMost < W + 40){
+    var spacing = Math.max(330, 470 - (ST.level-1)*9);
+    spawnObstacle(rightMost + spacing);
+  }
+  // 移动 + 碰撞 + 信标
+  for(i=obstacles.length-1;i>=0;i--){
+    var o = obstacles[i];
+    var prevBX = o.x + WT/2;
+    o.x -= dxs;
+    var bx = o.x + WT/2;
+    // 信标判定
+    if(!o.beacon.done && prevBX >= plane.x && bx < plane.x){
+      o.beacon.done = true;
+      var dyB = Math.abs(plane.y - o.gapY);
+      if(dyB < o.gapH*0.46){
+        ST.beacons++; ST.combo++;
+        var gain = 100 + Math.min(ST.combo-1, 10)*10;
+        var perfect = dyB < o.gapH*0.14;
+        if(perfect){ gain += 30; sndPerfect(); toast('+'+gain+' 完美穿过！连击 ×'+ST.combo, '#ffd98f'); }
+        else { sndBeacon(); toast('+'+gain+(ST.combo>1?' 连击 ×'+ST.combo:''), '#ffd98f'); }
+        ST.score += gain;
+        for(var s=0;s<12;s++){
+          sparks.push({x:bx,y:o.gapY,vx:(Math.random()-0.5)*200,vy:(Math.random()-0.5)*200,t:0,life:0.45,c:'#ffd98f'});
+        }
+      } else {
+        if(ST.combo>0) toast('错过信标，连击清零', '#a9c6bd');
+        ST.combo = 0; sndMiss();
+      }
+    }
+    // 碰撞
+    if(plane.invuln<=0 && plane.x+14 > o.x && plane.x-14 < o.x+WT){
+      var yt = edgeTopY(o, clamp(plane.x,o.x,o.x+WT));
+      var yb = edgeBotY(o, clamp(plane.x,o.x,o.x+WT));
+      if(plane.y-11 < yt || plane.y+11 > yb) hitWall(o);
+    }
+    if(o.x < -WT-30) obstacles.splice(i,1);
+  }
+
+  // 航迹与风线
+  if(Math.random()<0.75) trail.push({x:plane.x-30,y:plane.y+2+plane.tilt*10,t:0});
+  for(i=trail.length-1;i>=0;i--){ trail[i].t+=dt; trail[i].x-=dxs*0.92; if(trail[i].t>0.9) trail.splice(i,1); }
+  if(Math.random()<dt*6) winds.push({x:W+20,y:Math.random()*H,len:26+Math.random()*40,t:0});
+  for(i=winds.length-1;i>=0;i--){ winds[i].x-=(ST.speed*1.25)*dt; winds[i].t+=dt; if(winds[i].x<-80) winds.splice(i,1); }
+  for(i=sparks.length-1;i>=0;i--){ var p=sparks[i]; p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.94; p.vy*=0.94; if(p.t>p.life) sparks.splice(i,1); }
+  for(i=toasts.length-1;i>=0;i--){ toasts[i].t+=dt; if(toasts[i].t>2) toasts.splice(i,1); }
+}
+
+/* ---------- 绘制：背景 ---------- */
+function drawSky(){
+  var g = ctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'#3e5a57'); g.addColorStop(0.45,'#7c7a67');
+  g.addColorStop(0.75,'#c98f5b'); g.addColorStop(1,'#e5a468');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // 太阳
+  var sx=W*0.70, sy=H*0.20, r=Math.min(W,H)*0.16;
+  var glow=ctx.createRadialGradient(sx,sy,r*0.2,sx,sy,r*2.4);
+  glow.addColorStop(0,'rgba(243,217,162,0.5)'); glow.addColorStop(1,'rgba(243,217,162,0)');
+  ctx.fillStyle=glow; ctx.fillRect(sx-r*2.4,sy-r*2.4,r*4.8,r*4.8);
+  ctx.fillStyle='rgba(246,224,175,0.92)';
+  ctx.beginPath(); ctx.arc(sx,sy,r,0,Math.PI*2); ctx.fill();
+  // 细长浅云
+  ctx.fillStyle='rgba(244,236,214,0.30)';
+  for(var i=0;i<4;i++){
+    var cw = W*(0.16+hash(i*13)*0.16), cy = H*(0.10+hash(i*7+2)*0.22);
+    var cx = ((i*W*0.31 - camX*0.03 - (performance.now()*0.004*(1+i*0.2))) % (W+cw*2) + (W+cw*2)) % (W+cw*2) - cw;
+    roundRect(cx, cy, cw, H*0.018, H*0.009); ctx.fill();
+  }
+}
+function roundRect(x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function drawRidgeLayer(f, seed, amp, baseF, color, pines){
+  var base = H*baseF, off = camX*f;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(-4,H+4);
+  for(var x=-4;x<=W+4;x+=8){
+    ctx.lineTo(x, ridgeH(x+off, seed, amp, base));
+  }
+  ctx.lineTo(W+4,H+4); ctx.closePath(); ctx.fill();
+  if(pines){
+    ctx.fillStyle = 'rgba(18,51,48,0.85)';
+    var step = 70;
+    var start = Math.floor(off/step)*step;
+    for(var wx=start; wx<off+W+step; wx+=step){
+      if(hash(wx*0.71)<0.55) continue;
+      var px = wx-off;
+      var py = ridgeH(wx, seed, amp, base);
+      var ph = 9+hash(wx*1.3)*9;
+      ctx.beginPath();
+      ctx.moveTo(px, py-ph); ctx.lineTo(px-ph*0.42, py+2); ctx.lineTo(px+ph*0.42, py+2);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+}
+function drawRiver(){
+  var off = camX*0.4;
+  ctx.strokeStyle = C.river; ctx.lineWidth = Math.max(5,H*0.02);
+  ctx.lineCap='round'; ctx.globalAlpha=0.8;
+  ctx.beginPath();
+  for(var x=-10;x<=W+10;x+=14){
+    var y = H*0.72 + Math.sin((x+off)*0.011)*H*0.03 + Math.sin((x+off)*0.031+2)*H*0.012;
+    if(x<=-10+1) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke(); ctx.globalAlpha=1;
+}
+function drawFrontTrees(){
+  // 前景大树丛（近景视差）
+  var off = camX*1.12, step = 620;
+  var start = Math.floor((off-W*0.2)/step)*step;
+  for(var wx=start; wx<off+W+step; wx+=step){
+    var h1=hash(wx*0.37);
+    if(h1<0.35) continue;
+    var px = wx-off + h1*160;
+    if(px<-60||px>W+60) continue;
+    var baseY = H+6, s = H*0.10*(0.8+h1*0.5);
+    ctx.fillStyle='rgba(20,52,47,0.9)';
+    ctx.fillRect(px-2, baseY-s*1.5, 4, s*1.5);
+    ctx.beginPath();
+    ctx.arc(px, baseY-s*1.5, s*0.62, 0, Math.PI*2);
+    ctx.arc(px-s*0.5, baseY-s*1.1, s*0.45, 0, Math.PI*2);
+    ctx.arc(px+s*0.5, baseY-s*1.15, s*0.48, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+/* ---------- 绘制：岩壁与信标 ---------- */
+function drawWall(o){
+  var x0=o.x, x1=o.x+WT;
+  var n=o.topJag.length;
+  // 上壁
+  ctx.fillStyle=C.wall;
+  ctx.beginPath(); ctx.moveTo(x0,-4);
+  for(var i=0;i<n;i++){ ctx.lineTo(x0+WT*i/(n-1), edgeTopY(o, x0+WT*i/(n-1))); }
+  ctx.lineTo(x1,-4); ctx.closePath(); ctx.fill();
+  // 下壁
+  ctx.beginPath(); ctx.moveTo(x0,H+4);
+  for(i=0;i<n;i++){ ctx.lineTo(x0+WT*i/(n-1), edgeBotY(o, x0+WT*i/(n-1))); }
+  ctx.lineTo(x1,H+4); ctx.closePath(); ctx.fill();
+  // 折面刻痕
+  ctx.strokeStyle='rgba(64,110,100,0.5)'; ctx.lineWidth=1;
+  for(i=1;i<n-1;i+=2){
+    var fx = x0+WT*i/(n-1);
+    ctx.beginPath(); ctx.moveTo(fx, edgeTopY(o,fx)); ctx.lineTo(fx+10, -4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(fx, edgeBotY(o,fx)); ctx.lineTo(fx-8, H+4); ctx.stroke();
+  }
+  // 缺口边缘细橙线
+  ctx.strokeStyle=C.wallEdge; ctx.lineWidth=1.4; ctx.globalAlpha=0.75;
+  ctx.beginPath();
+  for(i=0;i<n;i++){ var ex=x0+WT*i/(n-1); var ey=edgeTopY(o,ex); if(i===0)ctx.moveTo(ex,ey); else ctx.lineTo(ex,ey); }
+  ctx.stroke();
+  ctx.beginPath();
+  for(i=0;i<n;i++){ var ex2=x0+WT*i/(n-1); var ey2=edgeBotY(o,ex2); if(i===0)ctx.moveTo(ex2,ey2); else ctx.lineTo(ex2,ey2); }
+  ctx.stroke(); ctx.globalAlpha=1;
+}
+function drawBeacon(o){
+  var bx=o.x+WT/2, by=o.beacon.y, t=performance.now()*0.004;
+  var pulse = 1 + Math.sin(t+o.seed)*0.05;
+  if(o.beacon.done) return;
+  ctx.save();
+  ctx.translate(bx,by); ctx.scale(1,pulse);
+  // 外环（金橙椭圆，断开亮边）
+  ctx.strokeStyle=C.beacon; ctx.lineWidth=3.4;
+  ctx.setLineDash([16,9]); ctx.lineDashOffset = -t*10;
+  ctx.beginPath(); ctx.ellipse(0,0,15,32,0,0,Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle=C.beaconBright; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.ellipse(0,0,15,32,0,-0.5,0.9); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0,0,15,32,0,2.2,3.4); ctx.stroke();
+  // 中心浅色小菱形
+  ctx.fillStyle='rgba(255,240,210,0.95)';
+  ctx.beginPath(); ctx.moveTo(0,-7); ctx.lineTo(5,0); ctx.lineTo(0,7); ctx.lineTo(-5,0); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- 绘制：小飞机（原创“赤鸢号”） ---------- */
+function drawPlane(g, x, y, tilt, s, flash){
+  g.save();
+  g.translate(x,y); g.rotate(tilt); g.scale(s,s);
+  if(flash) g.globalAlpha = 0.45;
+  // 远侧机翼（暗面）
+  g.fillStyle=C.planeLo;
+  g.beginPath(); g.moveTo(-2,-2); g.lineTo(-20,-14); g.lineTo(-10,2); g.closePath(); g.fill();
+  // 尾翼
+  g.fillStyle=C.planeLo;
+  g.beginPath(); g.moveTo(-26,-2); g.lineTo(-34,-14); g.lineTo(-24,-4); g.closePath(); g.fill();
+  g.fillStyle=C.plane;
+  g.beginPath(); g.moveTo(-26,1); g.lineTo(-36,6); g.lineTo(-24,4); g.closePath(); g.fill();
+  // 机身
+  g.fillStyle=C.plane;
+  g.beginPath();
+  g.moveTo(30,0);
+  g.quadraticCurveTo(24,-7, 8,-8);
+  g.lineTo(-22,-6); g.quadraticCurveTo(-30,-4,-30,0);
+  g.quadraticCurveTo(-30,4,-22,5);
+  g.lineTo(8,7); g.quadraticCurveTo(24,6, 30,0);
+  g.closePath(); g.fill();
+  // 浅奶油色饰带
+  g.fillStyle='#f4e3c2';
+  g.beginPath();
+  g.moveTo(24,-1.5); g.lineTo(-27,-2.5); g.lineTo(-27,0.5); g.lineTo(24,0.8);
+  g.closePath(); g.fill();
+  // 机腹暗面
+  g.fillStyle='rgba(120,60,20,0.35)';
+  g.beginPath(); g.moveTo(22,3.5); g.lineTo(-24,3); g.quadraticCurveTo(-14,6, 8,6.5); g.closePath(); g.fill();
+  // 座舱（深青 + 窗框高光）
+  g.fillStyle=C.canopy;
+  g.beginPath(); g.ellipse(6,-6.5, 8.5, 4.6, -0.08, 0, Math.PI*2); g.fill();
+  g.strokeStyle='rgba(244,227,194,0.8)'; g.lineWidth=0.8;
+  g.beginPath(); g.moveTo(2,-10.4); g.lineTo(2,-3); g.stroke();
+  g.strokeStyle='rgba(255,255,255,0.75)'; g.lineWidth=1.1;
+  g.beginPath(); g.ellipse(7.5,-7.6, 5, 2, -0.15, Math.PI*1.05, Math.PI*1.65); g.stroke();
+  // 近侧机翼（亮面，带厚度）
+  g.fillStyle=C.planeHi;
+  g.beginPath(); g.moveTo(2,1); g.lineTo(-14,15); g.lineTo(-4,16); g.lineTo(10,3); g.closePath(); g.fill();
+  g.fillStyle='rgba(120,60,20,0.30)';
+  g.beginPath(); g.moveTo(-4,16); g.lineTo(10,3); g.lineTo(10,5); g.lineTo(-3,17); g.closePath(); g.fill();
+  // 机头与螺旋桨
+  g.fillStyle='#f4e3c2';
+  g.beginPath(); g.arc(29,0,2.6,0,Math.PI*2); g.fill();
+  g.strokeStyle='rgba(244,227,194,0.55)'; g.lineWidth=1.4;
+  var ph = performance.now()*0.05;
+  g.beginPath(); g.ellipse(30,0, 2, 8+Math.sin(ph)*2, 0, 0, Math.PI*2); g.stroke();
+  g.restore();
+}
+
+/* ---------- 绘制：HUD / 提示 / 粒子 ---------- */
+function drawHUD(){
+  var pad=14, ch=40;
+  // 分数卡
+  ctx.fillStyle='rgba(22,64,58,0.82)';
+  roundRect(pad,pad,116,ch,8); ctx.fill();
+  ctx.fillStyle='rgba(244,239,226,0.6)'; ctx.font='9px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('飞行分数', pad+10, pad+14);
+  ctx.fillStyle=C.hudTxt; ctx.font='700 19px "Courier New",monospace';
+  ctx.fillText(pad4(ST.score), pad+10, pad+33);
+  // 机体卡
+  var hx = pad+124;
+  ctx.fillStyle='rgba(22,64,58,0.82)';
+  roundRect(hx,pad,86,ch,8); ctx.fill();
+  ctx.fillStyle='rgba(244,239,226,0.6)'; ctx.font='9px sans-serif';
+  ctx.fillText('机体', hx+10, pad+14);
+  for(var i=0;i<3;i++){
+    var cx0=hx+10+i*23, cy0=pad+20;
+    if(i<ST.hull){
+      ctx.fillStyle=C.beacon;
+      roundRect(cx0,cy0,18,11,3); ctx.fill();
+      ctx.fillStyle='rgba(255,240,210,0.5)';
+      ctx.fillRect(cx0+3,cy0+2.5,12,2);
+    } else {
+      ctx.strokeStyle='rgba(244,239,226,0.28)'; ctx.lineWidth=1;
+      roundRect(cx0,cy0,18,11,3); ctx.stroke();
+    }
+  }
+  // 难度卡
+  var lx = hx+94;
+  ctx.fillStyle='rgba(22,64,58,0.82)';
+  roundRect(lx,pad,96,ch,8); ctx.fill();
+  ctx.fillStyle='rgba(244,239,226,0.6)'; ctx.font='9px sans-serif';
+  ctx.fillText('难度', lx+10, pad+14);
+  ctx.fillStyle=C.hudTxt; ctx.font='700 17px "Courier New",monospace';
+  ctx.fillText('LV '+pad2(ST.level), lx+10, pad+33);
+  var prog = (ST.elapsed%22)/22;
+  ctx.fillStyle='rgba(244,239,226,0.22)';
+  ctx.fillRect(lx+50, pad+26, 36, 3);
+  ctx.fillStyle=C.beacon;
+  ctx.fillRect(lx+50, pad+26, 36*prog, 3);
+  // 短消息（上方空处）
+  ctx.textAlign='center';
+  for(var t=0;t<toasts.length;t++){
+    var ms=toasts[t];
+    var a = ms.t<0.15 ? ms.t/0.15 : (ms.t>1.5 ? Math.max(0,1-(ms.t-1.5)/0.5) : 1);
+    ctx.globalAlpha=a;
+    ctx.font='600 13px sans-serif';
+    var tw = ctx.measureText(ms.text).width;
+    ctx.fillStyle='rgba(22,64,58,0.66)';
+    roundRect(W/2-tw/2-12, 66+t*26-15, tw+24, 22, 11); ctx.fill();
+    ctx.fillStyle=ms.color;
+    ctx.fillText(ms.text, W/2, 66+t*26);
+    ctx.globalAlpha=1;
+  }
+  ctx.textAlign='left';
+}
+var grainTile=null;
+function makeGrain(){
+  grainTile=document.createElement('canvas'); grainTile.width=grainTile.height=140;
+  var g=grainTile.getContext('2d'), img=g.createImageData(140,140), d=img.data;
+  for(var i=0;i<d.length;i+=4){
+    var v=Math.random()*255|0;
+    d[i]=d[i+1]=d[i+2]=v; d[i+3]=22;
+  }
+  g.putImageData(img,0,0);
+}
+function drawGrain(){
+  if(!grainTile) makeGrain();
+  ctx.globalAlpha=0.5;
+  var pat=ctx.createPattern(grainTile,'repeat');
+  ctx.save(); ctx.translate((Math.random()*4)|0,(Math.random()*4)|0);
+  ctx.fillStyle=pat; ctx.fillRect(-4,-4,W+8,H+8); ctx.restore();
+  ctx.globalAlpha=1;
+  // 细扫描线
+  ctx.fillStyle='rgba(20,50,45,0.03)';
+  for(var y=0;y<H;y+=4) ctx.fillRect(0,y,W,1);
+}
+
+/* ---------- 主绘制 ---------- */
+function render(){
+  ctx.save();
+  if(ST.shake>0){
+    ctx.translate((Math.random()-0.5)*7*ST.shake*3, (Math.random()-0.5)*7*ST.shake*3);
+  }
+  drawSky();
+  drawRidgeLayer(0.08, 3, H*0.10, 0.52, 'rgba(138,168,158,0.55)', false);
+  drawRidgeLayer(0.18, 7, H*0.16, 0.62, 'rgba(84,126,114,0.75)', false);
+  drawRiver();
+  drawRidgeLayer(0.34, 11, H*0.14, 0.78, 'rgba(45,90,81,0.9)', true);
+  drawFrontTrees();
+  // 风线
+  ctx.strokeStyle='rgba(244,239,226,0.30)'; ctx.lineWidth=1;
+  for(var i=0;i<winds.length;i++){
+    var w=winds[i];
+    ctx.globalAlpha=0.30*Math.min(1,w.t*4);
+    ctx.beginPath(); ctx.moveTo(w.x,w.y); ctx.lineTo(w.x+w.len,w.y); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  // 航迹
+  for(i=0;i<trail.length;i++){
+    var tp=trail[i], a=Math.max(0,1-tp.t/0.9)*0.35;
+    ctx.fillStyle='rgba(244,239,226,'+a.toFixed(3)+')';
+    ctx.fillRect(tp.x, tp.y-1, 10, 2);
+  }
+  // 岩壁 + 信标
+  for(i=0;i<obstacles.length;i++){ drawWall(obstacles[i]); drawBeacon(obstacles[i]); }
+  // 火花
+  for(i=0;i<sparks.length;i++){
+    var p=sparks[i], pa=Math.max(0,1-p.t/p.life);
+    ctx.fillStyle=p.c; ctx.globalAlpha=pa;
+    ctx.fillRect(p.x-1.5,p.y-1.5,3,3);
+  }
+  ctx.globalAlpha=1;
+  // 飞机（开局展示位不画；受击无敌时闪烁）
+  if(ST.mode!=='start'){
+    var flash = plane.invuln>0 && (Math.floor(performance.now()/90)%2===0);
+    drawPlane(ctx, plane.x, plane.y, plane.tilt, Math.min(1, H/560+0.35), flash);
+  }
+  // 撞击红闪
+  if(ST.hitFlash>0){
+    ctx.fillStyle='rgba(220,90,50,'+(ST.hitFlash*0.5).toFixed(3)+')';
+    ctx.fillRect(0,0,W,H);
+  }
+  drawHUD();
+  ctx.restore();
+  drawGrain();
+}
+
+/* ---------- 开始页展示飞机 ---------- */
+function renderShowcase(){
+  var w=showCv.width/DPR, h=showCv.height/DPR;
+  sctx.setTransform(DPR,0,0,DPR,0,0);
+  sctx.clearRect(0,0,w,h);
+  var t=performance.now()*0.001;
+  var px=w*0.52, py=h*0.46+Math.sin(t*1.4)*h*0.015;
+  // 航迹
+  sctx.strokeStyle='rgba(244,239,226,0.35)'; sctx.lineWidth=2; sctx.setLineDash([10,8]);
+  sctx.beginPath(); sctx.moveTo(px-40,py+16); sctx.lineTo(px-w*0.5,py+h*0.16); sctx.stroke();
+  sctx.setLineDash([]);
+  // 信号环
+  for(var i=0;i<3;i++){
+    var rr=((t*40+i*46)%140);
+    sctx.strokeStyle='rgba(255,217,143,'+(0.5*(1-rr/140)).toFixed(3)+')';
+    sctx.lineWidth=1.5;
+    sctx.beginPath(); sctx.arc(px+90,py-8, 14+rr, -0.7, 0.7); sctx.stroke();
+  }
+  drawPlane(sctx, px, py, -0.14+Math.sin(t*1.1)*0.03, Math.min(w,h)/95, false);
+}
+
+/* ---------- 主循环（真实时间） ---------- */
+var lastT = performance.now();
+function loop(now){
+  var dt = Math.min(0.05, (now-lastT)/1000);
+  lastT = now;
+  if(ST.mode==='playing'){
+    update(dt);
+    if(engineGain && engineOn && actx){
+      engineOsc.frequency.setTargetAtTime(66+ST.level*4+Math.abs(plane.vy)*0.04, actx.currentTime, 0.1);
+    }
+  } else if(ST.mode==='start'){
+    camX += 26*dt; // 开始页背后场景缓慢漂移
+    for(var i=0;i<toasts.length;i++) toasts[i].t+=dt;
+  }
+  // end / paused：场景完全停住
+  render();
+  if(ST.mode==='start') renderShowcase();
+  syncAttrs();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 启动 ---------- */
+resize();
+resetGame();
+ST.mode='start';
+syncAttrs();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
