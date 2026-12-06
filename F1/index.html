@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>星屑航线 · 原创离线飞行游戏</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-game-state="start" data-score="0" data-level="1">
+
+<canvas id="sky" aria-label="游戏画面"></canvas>
+
+<div id="hud">
+  <div class="hud-box"><span class="hud-label">分数</span><span class="hud-value" id="hud-score">0</span></div>
+  <div class="hud-box"><span class="hud-label">等级</span><span class="hud-value" id="hud-level">1</span><i class="bar"><b id="hud-levelbar"></b></i></div>
+  <div class="hud-box"><span class="hud-label">机体</span><span class="hud-value hearts" id="hud-hearts">♥♥♥</span></div>
+  <div class="hud-box"><span class="hud-label">速度</span><span class="hud-value"><span id="hud-speed">0</span><small> km/h</small></span></div>
+  <div class="hud-box"><span class="hud-label">连击</span><span class="hud-value" id="hud-chain">×1</span></div>
+  <div class="hud-box"><span class="hud-label">M 键</span><span class="hud-value small" id="hud-mute">音效</span></div>
+</div>
+
+<div id="banner" class="banner" role="status"></div>
+
+<section id="screen-start" class="screen">
+  <div class="panel">
+    <p class="kicker">原创离线飞行游戏</p>
+    <h1>星屑航线</h1>
+    <p class="tag">夜航群山，收集星屑，避开山脊与雷云。飞得越远，天色越亮，考验越狠。</p>
+    <ul class="keys">
+      <li><kbd>↑</kbd><kbd>↓</kbd><span>爬升 / 俯冲</span></li>
+      <li><kbd>←</kbd><kbd>→</kbd><span>减速 / 加速（越快分越高，也越难躲）</span></li>
+      <li><kbd>空格</kbd> 或 <kbd>Enter</kbd><span>开始 / 重新开始</span></li>
+      <li><kbd>P</kbd><span>暂停</span><kbd>M</kbd><span>静音</span></li>
+    </ul>
+    <p class="go">按 <kbd>空格</kbd> 或 <kbd>Enter</kbd> 起飞</p>
+    <p class="best">最高纪录 <b id="start-best">0</b></p>
+  </div>
+</section>
+
+<section id="screen-end" class="screen">
+  <div class="panel">
+    <p class="kicker">航程结束</p>
+    <p class="final"><span id="end-score">0</span></p>
+    <p class="record" id="end-record">新纪录！</p>
+    <p class="stats">飞行距离 <b id="end-dist">0</b> km · 到达等级 <b id="end-level">1</b> · 最高纪录 <b id="end-best">0</b></p>
+    <p class="go">按 <kbd>空格</kbd> 或 <kbd>Enter</kbd> 再飞一次</p>
+  </div>
+</section>
+
+<section id="screen-pause" class="screen">
+  <div class="panel">
+    <h2>已暂停</h2>
+    <p class="go">按 <kbd>P</kbd> 继续飞行</p>
+  </div>
+</section>
+
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

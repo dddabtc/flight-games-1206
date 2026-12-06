@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a30">
+  <meta name="description" content="暮光航线：一款完全离线的原创浏览器飞行游戏。穿越风环，收集星屑，在暮色里飞得更远。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <title>暮光航线 · Twilight Drift</title>
+</head>
+<body data-game-state="start" data-score="0" data-level="1">
+  <main id="game-shell" aria-label="暮光航线飞行游戏">
+    <canvas id="game-canvas" width="1280" height="720" aria-label="游戏画面：驾驶滑翔机穿越暮色天空"></canvas>
+
+    <section id="start-screen" class="screen start-screen" aria-labelledby="game-title">
+      <div class="start-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> 原创飞行小品 · FLIGHT 01</div>
+        <h1 id="game-title">暮光<span>航线</span></h1>
+        <p class="english-title">TWILIGHT DRIFT</p>
+        <p class="tagline">在风的缝隙里，<br>点亮回家的路。</p>
+        <button id="start-button" class="primary-button" type="button">
+          <span>启程</span><kbd>SPACE</kbd><span class="button-arrow">→</span>
+        </button>
+        <p class="enter-hint">按空格或 Enter 开始</p>
+        <div class="controls-card" aria-label="操作说明">
+          <div class="control-group">
+            <div class="key-cluster"><kbd>↑</kbd><span><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
+            <div><strong>驾驭气流</strong><small>方向键控制飞行</small></div>
+          </div>
+          <div class="control-divider"></div>
+          <div class="control-group compact-control">
+            <div><kbd>P</kbd> <kbd>M</kbd></div>
+            <div><strong>暂停 · 声音</strong><small>Esc 也可暂停</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="start-side-note" aria-hidden="true"><span>风向</span><b>ENE 07</b><i></i><span>能见度</span><b>∞</b></div>
+      <div class="start-objective"><span class="tiny-star">✦</span> 收集星屑 <i></i> <span class="tiny-ring"></span> 穿越风环 <i></i> 避开浮岛</div>
+    </section>
+
+    <section id="hud" class="hud" aria-label="飞行信息" hidden>
+      <div class="hud-top">
+        <div class="score-block">
+          <span class="hud-label">航程得分</span>
+          <div><span id="score-value">0000</span><span class="score-unit">PTS</span></div>
+        </div>
+        <div class="level-block"><span class="level-dot"></span><span>气流等级</span><b id="level-value">01</b></div>
+        <div class="hud-right">
+          <div class="distance-block"><span class="hud-label">飞行距离</span><b><span id="distance-value">0</span><small>m</small></b></div>
+          <div id="hull" class="hull" aria-label="机体完整度 3"><span></span><span></span><span></span></div>
+          <button id="mute-button" class="icon-button" type="button" aria-label="关闭声音" title="声音 (M)">
+            <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12-1c1.3 1.1 1.3 6.9 0 8m3-11c3.1 3 3.1 11 0 14"/></svg>
+            <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 9v6h4l5 4V5L8 9H4zm12 1 5 5m0-5-5 5"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="combo" class="combo" hidden><span>风环连击</span><b id="combo-value">×2</b></div>
+      <div id="message" class="flight-message" aria-live="polite"></div>
+      <div class="hud-bottom"><span><kbd>↑</kbd><kbd>↓</kbd> 高度 <i></i> <kbd>←</kbd><kbd>→</kbd> 位置</span><span><kbd>P</kbd> 暂停</span></div>
+    </section>
+
+    <section id="pause-screen" class="screen modal-screen" aria-labelledby="pause-title" hidden>
+      <div class="modal-card pause-card">
+        <div class="modal-emblem">Ⅱ</div>
+        <p class="eyebrow centered">FLIGHT SUSPENDED</p>
+        <h2 id="pause-title">风停在此刻</h2>
+        <p>喝口水，天空会等你。</p>
+        <button id="resume-button" class="primary-button" type="button"><span>继续飞行</span><kbd>P</kbd></button>
+      </div>
+    </section>
+
+    <section id="end-screen" class="screen modal-screen" aria-labelledby="end-title" hidden>
+      <div class="modal-card end-card">
+        <p class="eyebrow centered">FLIGHT LOG · COMPLETE</p>
+        <h2 id="end-title">暮色记住了这次飞行</h2>
+        <p id="end-reason" class="end-reason">机体受损，滑翔机安全返航。</p>
+        <div class="final-score"><span>本次得分</span><b id="final-score">0</b><small>PTS</small></div>
+        <div id="new-best" class="new-best" hidden>✦ 新的最佳航程 ✦</div>
+        <div class="flight-stats">
+          <div><span>飞行距离</span><b id="final-distance">0<small>m</small></b></div>
+          <div><span>穿越风环</span><b id="final-rings">0</b></div>
+          <div><span>收集星屑</span><b id="final-stars">0</b></div>
+        </div>
+        <div class="best-line"><span>个人最佳</span><b id="best-score">0 PTS</b></div>
+        <button id="restart-button" class="primary-button" type="button"><span>再次启程</span><kbd>SPACE</kbd><span class="button-arrow">↻</span></button>
+        <p class="enter-hint">按空格或 Enter 重新开始</p>
+      </div>
+    </section>
+
+    <div class="corner-brand" aria-hidden="true">TD<span>·</span>01</div>
+    <div id="rotate-note" role="status">横屏游玩，天空更宽阔</div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

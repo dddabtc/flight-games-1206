@@ -1,0 +1,270 @@
+/* 星屑航线 — 样式（只用系统字体，不加载任何外部资源） */
+:root {
+  --ink: #ffffff;
+  --accent: #ffd76a;
+  --panel: rgba(10, 14, 40, 0.56);
+  --line: rgba(255, 255, 255, 0.16);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0d24;
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    "Source Han Sans SC", "WenQuanYi Micro Hei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#sky {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* ---------- HUD ---------- */
+#hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-game-state="playing"] #hud,
+body[data-game-state="end"] #hud { opacity: 1; }
+
+.hud-box {
+  min-width: 5.4rem;
+  padding: 0.36rem 0.85rem 0.44rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.hud-label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  opacity: 0.72;
+}
+
+.hud-value {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.hud-value small { font-size: 0.7rem; font-weight: 500; opacity: 0.75; }
+.hud-value.hearts { color: #ff7fa8; letter-spacing: 0.12em; }
+.hud-value.small { font-size: 1rem; line-height: 1.7; }
+#hud-score { color: var(--accent); font-size: 1.6rem; }
+
+.bar {
+  display: block;
+  height: 3px;
+  margin-top: 0.28rem;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.bar b {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* ---------- 横幅 ---------- */
+.banner {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -50%);
+  padding: 0.4rem 1.6rem;
+  font-size: clamp(1.3rem, 3.6vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(255, 215, 106, 0.8), 0 2px 0 rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.banner.show { animation: banner 2.2s ease forwards; }
+
+@keyframes banner {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.9); }
+  14% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  22% { transform: translate(-50%, -50%) scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -70%) scale(1); }
+}
+
+/* ---------- 开始 / 结束 / 暂停 ---------- */
+.screen {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem;
+  text-align: center;
+  background: radial-gradient(ellipse at center, rgba(8, 10, 34, 0.42) 0%, rgba(4, 5, 20, 0.82) 100%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+body[data-game-state="start"] #screen-start,
+body[data-game-state="end"] #screen-end,
+body.paused #screen-pause {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0s linear 0s;
+}
+
+.panel { max-width: 44rem; }
+
+.kicker {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+  color: var(--accent);
+  opacity: 0.9;
+}
+
+h1 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(2.6rem, 9vw, 5.4rem);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  line-height: 1.1;
+  text-shadow: 0 0 28px rgba(255, 215, 106, 0.6), 0 5px 0 rgba(0, 0, 0, 0.35);
+}
+
+h2 {
+  margin: 0 0 0.8rem;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+}
+
+.tag {
+  margin: 0 auto 1.4rem;
+  max-width: 34rem;
+  font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+  line-height: 1.7;
+  opacity: 0.92;
+}
+
+.keys {
+  list-style: none;
+  margin: 0 auto 1.5rem;
+  padding: 0.9rem 1.2rem;
+  max-width: 36rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  text-align: left;
+}
+
+.keys li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.3rem 0;
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+}
+
+.keys li span { margin: 0 0.9rem 0 0.5rem; }
+
+kbd {
+  display: inline-block;
+  min-width: 2em;
+  padding: 0.12em 0.5em;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-bottom-width: 3px;
+  border-radius: 0.45em;
+  background: rgba(255, 255, 255, 0.14);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.go {
+  margin: 0.4rem 0;
+  font-size: clamp(1.15rem, 3vw, 1.6rem);
+  font-weight: 700;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.best { margin: 0.8rem 0 0; font-size: 0.95rem; opacity: 0.8; }
+.best b { color: var(--accent); font-size: 1.1em; }
+
+.final {
+  margin: 0.2rem 0;
+  font-size: clamp(3.4rem, 13vw, 7rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--accent);
+  text-shadow: 0 0 30px rgba(255, 215, 106, 0.55), 0 5px 0 rgba(0, 0, 0, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.record {
+  display: none;
+  margin: 0.2rem 0 0.6rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  color: #ff9fc0;
+}
+
+.record.show { display: block; }
+
+.stats { margin: 0.6rem 0 1.4rem; font-size: clamp(0.95rem, 2.2vw, 1.15rem); opacity: 0.92; }
+.stats b { color: var(--accent); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (max-height: 520px) {
+  .keys { padding: 0.5rem 0.9rem; margin-bottom: 0.8rem; }
+  .keys li { padding: 0.12rem 0; }
+  .tag { margin-bottom: 0.7rem; }
+  h1 { margin-bottom: 0.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go { animation: none; }
+}

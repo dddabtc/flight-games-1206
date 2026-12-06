@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f4efe4">
+  <title>云脊航线 · Cloudline</title>
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAb1BMVEWWb0f/mWb2oV32oV1bUTo9QTR3X0H1oFzynlv+qWARKiomNS+peEtUTTkAAADbklbFh1EdMC15YEG9g0/2ol32olz//wBlVTz/fwD/f3/ni1z1n1wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABZ3ep6AAAAHHRSTlP/BZ7S/////v7+/////wD//////0mvAf8CAgudgVwJUwAAAShJREFUeNqFU4uSgyAMTFt7kPBUUPv4//+8yKPilTl3HB3IZsNKAnaxNs5CSHEAL+doOQjL83VFFB0gXl/PBR6XG/5NryJ4uzzAvrvpReRtIWJJlx0ZiRHmQpCiU0jiDGVfCu+/GbwBNa6JdI8BtcBANPSKQGW6+90lAie1xeCjxS5y3NFPh5BcyGRlIuV2BhzPzI9TiqYugZ34LDA2EtDEHSl+qXFsJZozcIhWnGg0qjnF7kIY4uors/xKu8ROWCmJKzKomVol6o9C4Djw8RQFIRsjUA1wshaKIyY7qRJQrpJSWcOfUJbrkRD4tgW6EDwyeB1CU4It6g2gG/jiIl+QNhsG02Cq150Z+IXaMLnlZAel5WrTdrE1bfyfEM8H53T0Tof3bPx/ATX9I6cH5cNvAAAAAElFTkSuQmCC">
+  <link rel="stylesheet" href="style.css">
+  <script src="scenery.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body data-game-state="start" data-score="0" data-level="1">
+  <main class="flight-deck">
+    <header class="masthead">
+      <div class="identity">
+        <span class="insignia" aria-hidden="true"><i></i></span>
+        <span class="wordmark">云脊航线 <span>CLOUDLINE</span></span>
+      </div>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">
+        <span class="sound-icon" aria-hidden="true"><i></i></span>
+        <span id="sound-label">声音关闭</span>
+      </button>
+    </header>
+
+    <section class="stage" aria-label="云脊航线游戏区">
+      <canvas id="flight" aria-hidden="true"></canvas>
+      <div class="scrim" aria-hidden="true"></div>
+      <div class="stage-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+      <div class="menu intro" id="intro">
+        <p class="eyebrow"><span></span> 落日峡谷巡航</p>
+        <h1>云脊航线</h1>
+        <p class="intro-description">驾驶巡航机飞越岩壁，穿过峡谷里的信号环。<br class="wide-break">连续接通信标，可以获得更高分数。</p>
+        <div class="menu-actions">
+          <button id="start-button" class="primary-button" type="button">开始飞行 <span aria-hidden="true">↗</span></button>
+          <span class="shortcut"><kbd>空格</kbd><span>/</span><kbd>Enter</kbd></span>
+        </div>
+      </div>
+
+      <div class="hud" id="hud" hidden>
+        <div class="hud-panel hud-score">
+          <span>飞行分数</span>
+          <strong id="score-display">0000</strong>
+        </div>
+        <div class="hud-panel hull" id="hull-display" role="img" aria-label="机体完好，剩余 3 格">
+          <span>机体</span>
+          <div class="hull-pips" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+        <div class="hud-panel hud-sector">
+          <span>难度等级</span>
+          <strong id="level-display">01</strong>
+          <div class="sector-progress" id="level-progress" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="flight-message" id="flight-message" aria-hidden="true"></div>
+
+      <div class="menu debrief" id="debrief" hidden>
+        <p class="eyebrow"><span></span> 巡航报告</p>
+        <h2>飞行结束</h2>
+        <p class="debrief-description" id="debrief-description">机体受损，巡航终止。</p>
+        <dl class="flight-results">
+          <div><dt>本次得分</dt><dd id="result-score">0</dd></div>
+          <div><dt>接通信标</dt><dd id="result-beacons">0</dd></div>
+          <div><dt>到达等级</dt><dd id="result-level">1</dd></div>
+        </dl>
+        <div class="menu-actions">
+          <button id="restart-button" class="primary-button" type="button">再次起飞 <span aria-hidden="true">↗</span></button>
+          <span class="shortcut"><kbd>空格</kbd><span>/</span><kbd>Enter</kbd></span>
+        </div>
+      </div>
+
+      <div class="pause-overlay" id="pause-overlay" hidden>
+        <div class="pause-content">
+          <h2>飞行暂停</h2>
+          <button id="resume-button" class="primary-button" type="button">继续飞行 <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="flight-guide" aria-label="操作与纪录">
+      <div class="guide-item guide-controls">
+        <div class="key-group" aria-label="方向键">
+          <button type="button" data-direction="ArrowLeft" aria-label="向左">←</button>
+          <button type="button" data-direction="ArrowUp" aria-label="向上">↑</button>
+          <button type="button" data-direction="ArrowDown" aria-label="向下">↓</button>
+          <button type="button" data-direction="ArrowRight" aria-label="向右">→</button>
+        </div>
+        <div class="guide-text"><strong>操纵飞机</strong><span>方向键移动 · P 键暂停</span></div>
+      </div>
+      <div class="guide-item guide-mission">
+        <span class="beacon-icon" aria-hidden="true"><i></i></span>
+        <div class="guide-text"><strong>接通信标</strong><span>对准橙色信号环，避开岩壁</span></div>
+      </div>
+      <div class="guide-item guide-best">
+        <div class="guide-text"><strong>最高分</strong><span>本地飞行纪录</span></div>
+        <strong class="best-score" id="best-score">0000</strong>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

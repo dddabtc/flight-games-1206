@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>纸飞机 · 墨水航线</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-game-state="start" data-score="0" data-level="1">
+
+<canvas id="game"></canvas>
+
+<!-- 开始页 -->
+<div id="start-screen" class="overlay">
+  <div class="paper-card">
+    <div class="tape"></div>
+    <h1 class="title">纸飞机<span class="dot">·</span>墨水航线</h1>
+    <p class="subtitle">驾驶一架纸飞机，躲开越来越浓的墨水，收集星星，看你能飞多远。</p>
+    <ul class="keys">
+      <li><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><span>操纵飞机（也可用 W A S D）</span></li>
+      <li><kbd>Shift</kbd><span>按住加速冲刺：消耗能量，得分翻倍</span></li>
+      <li><kbd>P</kbd><span>暂停 / 继续</span><kbd>M</kbd><span>静音开关</span></li>
+    </ul>
+    <p class="cta">按 <kbd>空格</kbd> 或 <kbd>Enter</kbd> 起飞</p>
+    <p class="hint">擦到墨渍损失 1 架纸飞机，共 3 架 · 橡皮擦可补回 1 架 · 每 20 秒进入下一关</p>
+    <p class="best">最高分 <span id="start-best">0</span></p>
+  </div>
+</div>
+
+<!-- 结束页 -->
+<div id="end-screen" class="overlay hidden">
+  <div class="paper-card">
+    <div class="tape"></div>
+    <h1 class="title small">纸飞机被墨水浸透了</h1>
+    <div class="stats">
+      <div><span class="label">得分</span><span class="value" id="final-score">0</span></div>
+      <div><span class="label">到达关卡</span><span class="value" id="final-level">1</span></div>
+      <div><span class="label">飞行秒数</span><span class="value" id="final-time">0</span></div>
+      <div><span class="label">最高分</span><span class="value" id="best-score">0</span></div>
+    </div>
+    <p id="new-record" class="new-record gone">★ 新纪录！</p>
+    <p class="cta">按 <kbd>空格</kbd> 或 <kbd>Enter</kbd> 再飞一次</p>
+  </div>
+</div>
+
+<!-- 暂停页 -->
+<div id="pause-screen" class="overlay hidden">
+  <div class="paper-card">
+    <h1 class="title small">已暂停</h1>
+    <p class="cta">按 <kbd>P</kbd> 或 <kbd>空格</kbd> 继续</p>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
