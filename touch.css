@@ -1,0 +1,13 @@
+/* Shared touch controls added after the benchmark (not written by the competing models). */
+#tc-root{position:fixed;left:0;right:0;bottom:0;height:0;z-index:2147483647;pointer-events:none;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#tc-pad{position:fixed;left:16px;bottom:16px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);pointer-events:auto;touch-action:none}
+#tc-pad i{position:absolute;color:rgba(255,255,255,.85);font-style:normal;font-size:22px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#tc-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.55)}
+.tc-btn{position:fixed;right:16px;border-radius:50%;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(255,120,40,.6);border:2px solid rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tc-btn.on{background:rgba(255,160,60,.9)}
+#tc-act{bottom:40px;width:92px;height:92px;font-size:18px}
+#tc-boost{bottom:146px;right:30px;width:64px;height:64px;font-size:14px;background:rgba(60,140,255,.6)}
+.tc-u{left:65px;top:4px}
+.tc-d{left:65px;bottom:4px}
+.tc-l{left:8px;top:58px}
+.tc-r{right:8px;top:58px}
